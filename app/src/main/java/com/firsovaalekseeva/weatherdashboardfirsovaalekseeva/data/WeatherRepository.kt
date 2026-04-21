@@ -1,10 +1,34 @@
 package com.firsovaalekseeva.weatherdashboardfirsovaalekseeva.data
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlin.random.Random
 class WeatherRepository {
+
+    suspend fun calculateWeatherIndex(
+        temp: Int,
+        humidity: Int,
+        wind: Int
+    ): Int {
+        return withContext(Dispatchers.Default){
+            var result = 0
+            for (i in 1 .. 1000000){
+                result += (temp + humidity + wind) / 3
+            }
+            result / 1000000
+        }
+    }
+    private var shouldFail = false
+
+    fun togleErrorSimulation(){
+        shouldFail = !shouldFail
+    }
     suspend fun fetchTemperature(): Int {
         delay(2000)
+        if (shouldFail) {
+            throw Exception("Сервер недоступен")
+        }
         return Random.nextInt(15, 35)
     }
     suspend fun fetchHumidity(): Int {
